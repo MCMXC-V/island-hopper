@@ -1,0 +1,52 @@
+
+> island-hopper@1.0.0 verify
+> npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e
+
+
+> island-hopper@1.0.0 lint
+> eslint . --max-warnings 0
+
+
+> island-hopper@1.0.0 typecheck
+> tsc -b
+
+
+> island-hopper@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/dev/repos/course-track-1/island-hopper
+
+
+ Test Files  3 passed (3)
+      Tests  39 passed (39)
+   Start at  20:03:01
+   Duration  7.65s (environment 72%, setup 17%, tests 7%, import 2%, transform 1%)
+
+
+> island-hopper@1.0.0 build
+> vite build
+
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 25 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.67 kB │ gzip:  0.42 kB
+dist/assets/index-Ds7EZLeA.css    5.30 kB │ gzip:  1.74 kB
+dist/assets/index-Dp9kV9HY.js   228.87 kB │ gzip: 71.84 kB
+
+[32m✓ built in 218ms[39m
+
+> island-hopper@1.0.0 test:e2e
+> playwright test
+
+
+Running 4 tests using 4 workers
+
+  ok 4 [chromium] › tests\e2e\journey.spec.ts:61:1 › the trip can be built and reordered with the keyboard only (311ms)
+  ok 1 [chromium] › tests\e2e\journey.spec.ts:47:1 › the trip survives a page reload (584ms)
+  ok 3 [chromium] › tests\e2e\journey.spec.ts:86:3 › at 320 CSS pixels wide › has no horizontal scrolling and all controls remain usable (605ms)
+  ok 2 [chromium] › tests\e2e\journey.spec.ts:17:1 › plan, reorder, remove and reset a trip (803ms)
+
+  4 passed (3.3s)
