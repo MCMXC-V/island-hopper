@@ -250,6 +250,11 @@ h2 {
   background: #86361a;
 }
 
+.button--postcard {
+  margin-top: var(--space);
+  width: 100%;
+}
+
 .button--reset {
   margin-top: var(--space);
   width: 100%;
@@ -347,6 +352,28 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+/* Postcard */
+
+.postcard {
+  margin-top: var(--space);
+  padding: var(--space);
+  border: 2px dashed var(--terracotta);
+  border-radius: 10px;
+  background: var(--sand);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.postcard__heading {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+  color: var(--sea-dark);
+}
+
+.postcard__copy {
+  margin-top: 0.75rem;
 }
 
 /* Trip map */

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { findDestination } from '../data/destinations';
 import { formatStopCount, type Direction, type Trip } from '../lib/trip';
+import Postcard from './Postcard';
 import ResetConfirmation from './ResetConfirmation';
 import TripMap from './TripMap';
 
 interface TripPanelProps {
   trip: Trip;
-  status: string;
+  status: { message: string; id: number };
+  onStatus: (message: string) => void;
   onRemove: (id: string) => void;
   onMove: (id: string, direction: Direction) => void;
   onReset: () => void;
@@ -19,8 +21,10 @@ type PendingFocus =
   | { kind: 'heading' }
   | { kind: 'reset' };
 
-export default function TripPanel({ trip, status, onRemove, onMove, onReset }: TripPanelProps) {
+export default function TripPanel({ trip, status, onStatus, onRemove, onMove, onReset }: TripPanelProps) {
   const [confirming, setConfirming] = useState(false);
+  const [writing, setWriting] = useState(false);
+  const postcardHeadingRef = useRef<HTMLHeadingElement>(null);
   const pendingFocus = useRef<PendingFocus | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const resetRef = useRef<HTMLButtonElement>(null);
@@ -53,6 +57,16 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
     (element ?? headingRef.current)?.focus();
   }, [trip, confirming]);
 
+  // Opening moves focus to the postcard; pressing the button again returns to it.
+  useEffect(() => {
+    if (writing) postcardHeadingRef.current?.focus();
+  }, [writing]);
+
+  const handleWrite = () => {
+    if (writing) postcardHeadingRef.current?.focus();
+    else setWriting(true);
+  };
+
   const handleMove = (id: string, direction: Direction) => {
     pendingFocus.current = { kind: 'move', id, direction };
     onMove(id, direction);
@@ -60,12 +74,14 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
 
   const handleRemove = (id: string) => {
     pendingFocus.current = { kind: 'remove', index: trip.indexOf(id) };
+    if (trip.length === 1) setWriting(false);
     onRemove(id);
   };
 
   const handleConfirmReset = () => {
     pendingFocus.current = { kind: 'heading' };
     setConfirming(false);
+    setWriting(false);
     onReset();
   };
 
@@ -87,7 +103,7 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
       </div>
 
       <p role="status" className="trip__status">
-        {status}
+        <span key={status.id}>{status.message}</span>
       </p>
 
       <TripMap trip={trip} />
@@ -147,6 +163,14 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
           })}
         </ol>
       )}
+
+      {trip.length > 0 && (
+        <button type="button" className="button button--postcard" onClick={handleWrite}>
+          Write my postcard
+        </button>
+      )}
+
+      {writing && <Postcard trip={trip} headingRef={postcardHeadingRef} onStatus={onStatus} />}
 
       {trip.length > 0 &&
         (confirming ? (
