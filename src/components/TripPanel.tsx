@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { findDestination } from '../data/destinations';
 import { formatStopCount, type Direction, type Trip } from '../lib/trip';
+import Postcard from './Postcard';
 import ResetConfirmation from './ResetConfirmation';
 import TripMap from './TripMap';
 
@@ -10,6 +11,7 @@ interface TripPanelProps {
   onRemove: (id: string) => void;
   onMove: (id: string, direction: Direction) => void;
   onReset: () => void;
+  onAnnounce: (message: string) => void;
 }
 
 /** Which control should receive focus after the next render. */
@@ -19,8 +21,11 @@ type PendingFocus =
   | { kind: 'heading' }
   | { kind: 'reset' };
 
-export default function TripPanel({ trip, status, onRemove, onMove, onReset }: TripPanelProps) {
+export default function TripPanel({ trip, status, onRemove, onMove, onReset, onAnnounce }: TripPanelProps) {
   const [confirming, setConfirming] = useState(false);
+  const [writing, setWriting] = useState(false);
+  // An emptied trip closes the postcard, so it stays closed when stops are added again.
+  if (writing && trip.length === 0) setWriting(false);
   const pendingFocus = useRef<PendingFocus | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const resetRef = useRef<HTMLButtonElement>(null);
@@ -147,6 +152,13 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
           })}
         </ol>
       )}
+
+      {trip.length > 0 && (
+        <button type="button" className="button button--postcard" onClick={() => setWriting(true)}>
+          Write my postcard
+        </button>
+      )}
+      {writing && trip.length > 0 && <Postcard trip={trip} onAnnounce={onAnnounce} />}
 
       {trip.length > 0 &&
         (confirming ? (
