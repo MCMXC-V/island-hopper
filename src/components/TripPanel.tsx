@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { findDestination } from '../data/destinations';
 import { formatStopCount, type Direction, type Trip } from '../lib/trip';
+import Postcard from './Postcard';
 import ResetConfirmation from './ResetConfirmation';
 import TripMap from './TripMap';
 
 interface TripPanelProps {
   trip: Trip;
   status: string;
+  /** Changes with every message, so that a repeated message is announced again. */
+  statusId: number;
+  onStatus: (message: string) => void;
   onRemove: (id: string) => void;
   onMove: (id: string, direction: Direction) => void;
   onReset: () => void;
@@ -19,8 +23,11 @@ type PendingFocus =
   | { kind: 'heading' }
   | { kind: 'reset' };
 
-export default function TripPanel({ trip, status, onRemove, onMove, onReset }: TripPanelProps) {
+export default function TripPanel({ trip, status, statusId, onStatus, onRemove, onMove, onReset }: TripPanelProps) {
   const [confirming, setConfirming] = useState(false);
+  const [writing, setWriting] = useState(false);
+  // An empty trip closes the postcard, so it doesn't reopen when a stop is added again.
+  if (writing && trip.length === 0) setWriting(false);
   const pendingFocus = useRef<PendingFocus | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const resetRef = useRef<HTMLButtonElement>(null);
@@ -87,7 +94,7 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
       </div>
 
       <p role="status" className="trip__status">
-        {status}
+        <span key={statusId}>{status}</span>
       </p>
 
       <TripMap trip={trip} />
@@ -147,6 +154,13 @@ export default function TripPanel({ trip, status, onRemove, onMove, onReset }: T
           })}
         </ol>
       )}
+
+      {trip.length > 0 && (
+        <button type="button" className="button button--primary trip__write" onClick={() => setWriting(true)}>
+          Write my postcard
+        </button>
+      )}
+      {writing && trip.length > 0 && <Postcard trip={trip} onStatus={onStatus} />}
 
       {trip.length > 0 &&
         (confirming ? (

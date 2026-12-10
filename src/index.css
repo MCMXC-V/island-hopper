@@ -281,7 +281,7 @@ h2 {
   font-weight: 700;
 }
 
-.trip__status:not(:empty) {
+.trip__status:has(> span:not(:empty)) {
   margin-top: 0.5rem;
   font-size: 0.9rem;
   color: var(--ink-muted);
@@ -347,6 +347,32 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+/* Postcard */
+
+.trip__write {
+  margin-top: var(--space);
+  width: 100%;
+}
+
+.postcard {
+  margin-top: var(--space);
+  padding: var(--space);
+  border: 2px dashed var(--terracotta);
+  border-radius: 10px;
+  background: var(--sand);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.postcard__heading {
+  font-size: 1.2rem;
+  color: var(--sea-dark);
+}
+
+.postcard__copy {
+  margin-top: 0.75rem;
 }
 
 /* Trip map */
