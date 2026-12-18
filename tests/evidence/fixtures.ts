@@ -16,6 +16,12 @@ function slug(text: string) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
+// Pacing, so a person can follow the video: how long each thing stays on screen.
+const HIGHLIGHT_HOLD_MS = 900; // an outlined element, before it is pressed
+const SHOT_HOLD_MS = 1800; // a proven moment, held while the screenshot is taken
+const CAPTION_MIN_HOLD_MS = 2200; // a caption stays at least this long...
+const CAPTION_MS_PER_CHAR = 70; // ...and longer for longer text
+
 const CAPTION_ID = 'evidence-caption';
 const HIGHLIGHT_ATTRIBUTE = 'data-evidence-highlight';
 
@@ -51,6 +57,7 @@ export const test = base.extend<Evidence>({
       await pinCaption('absolute');
       await page.screenshot({ path: path.join(folder, `${slug(name)}-${testInfo.project.name}.png`), fullPage: true });
       await pinCaption('fixed');
+      await page.waitForTimeout(SHOT_HOLD_MS); // hold the moment so the video shows what was proved
     });
   },
 
@@ -81,6 +88,8 @@ export const test = base.extend<Evidence>({
         },
         { id: CAPTION_ID, text },
       );
+      // Hold the caption long enough to read it before the next step.
+      if (text) await page.waitForTimeout(Math.max(CAPTION_MIN_HOLD_MS, text.length * CAPTION_MS_PER_CHAR));
     });
   },
 
@@ -99,6 +108,7 @@ export const test = base.extend<Evidence>({
         (element as HTMLElement).style.outlineOffset = '3px';
         element.setAttribute(attribute, '');
       }, HIGHLIGHT_ATTRIBUTE);
+      await target.page().waitForTimeout(HIGHLIGHT_HOLD_MS);
     });
   },
 

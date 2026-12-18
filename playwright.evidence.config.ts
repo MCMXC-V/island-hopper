@@ -11,12 +11,16 @@ const port = 4173;
 export default defineConfig({
   testDir: './tests/evidence',
   outputDir: './test-results/evidence',
+  // Holds and slowMo make a walkthrough take far longer than a test; give it room.
+  timeout: 180_000,
   workers: 1,
   retries: 0,
   reporter: 'list',
   use: {
     baseURL: `http://localhost:${port}`,
     browserName: 'chromium',
+    // Pace every click and key press, so a person can follow the video.
+    launchOptions: { slowMo: 500 },
   },
   projects: [
     {
