@@ -1,0 +1,57 @@
+
+> island-hopper@1.0.0 verify
+> npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e
+
+
+> island-hopper@1.0.0 lint
+> eslint . --max-warnings 0
+
+
+> island-hopper@1.0.0 typecheck
+> tsc -b
+
+
+> island-hopper@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/dev/repos/course-track-1/island-hopper
+
+
+ Test Files  4 passed (4)
+      Tests  67 passed (67)
+   Start at  12:30:27
+   Duration  3.47s (environment 44%, tests 39%, setup 15%, import 1%, transform 1%)
+
+
+> island-hopper@1.0.0 build
+> vite build
+
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 26 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.67 kB │ gzip:  0.42 kB
+dist/assets/index-BQZAu5dS.css    5.34 kB │ gzip:  1.75 kB
+dist/assets/index-y10zWuc8.js   229.67 kB │ gzip: 72.14 kB
+
+[32m✓ built in 80ms[39m
+
+> island-hopper@1.0.0 test:e2e
+> playwright test
+
+
+Running 9 tests using 9 workers
+
+  ok 3 [chromium] › tests\e2e\journey.spec.ts:61:1 › the trip can be built and reordered with the keyboard only (673ms)
+  ok 5 [chromium] › tests\e2e\travel-time.spec.ts:13:1 › shows 0 min for an empty trip and for one stop (498ms)
+  ok 8 [chromium] › tests\e2e\travel-time.spec.ts:70:3 › at 320 CSS pixels wide › the total fits (530ms)
+  ok 2 [chromium] › tests\e2e\journey.spec.ts:47:1 › the trip survives a page reload (711ms)
+  ok 6 [chromium] › tests\e2e\journey.spec.ts:86:3 › at 320 CSS pixels wide › has no horizontal scrolling and all controls remain usable (687ms)
+  ok 9 [chromium] › tests\e2e\travel-time.spec.ts:35:1 › shows the same total after a reload (545ms)
+  ok 1 [chromium] › tests\e2e\journey.spec.ts:17:1 › plan, reorder, remove and reset a trip (1.1s)
+  ok 4 [chromium] › tests\e2e\travel-time.spec.ts:20:1 › totals the route, and recalculates on move and remove (746ms)
+  ok 7 [chromium] › tests\e2e\travel-time.spec.ts:43:1 › announces a changed total and leaves an unchanged one out (789ms)
+
+  9 passed (4.8s)
