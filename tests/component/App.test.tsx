@@ -187,3 +187,48 @@ describe('Island Hopper', () => {
     expect(map.querySelector('.trip-map__route')).toBeInTheDocument();
   });
 });
+
+describe('Total travel time', () => {
+  async function add(user: ReturnType<typeof userEvent.setup>, ...names: string[]) {
+    for (const name of names) {
+      await user.click(screen.getByRole('button', { name: `Add ${name} to My Trip` }));
+    }
+  }
+
+  const total = (value: string) => within(tripRegion()).getByText(`Total travel time: approx. ${value}`);
+  const status = () => screen.getByRole('status').textContent;
+
+  it('appends a changed total to the message and leaves an unchanged one out', async () => {
+    const { user } = setup();
+    expect(total('0 min')).toBeInTheDocument();
+
+    await add(user, 'Nicosia');
+    expect(status()).toBe('Added Nicosia to My Trip.');
+
+    await add(user, 'Limassol');
+    expect(status()).toBe('Added Limassol to My Trip. Total travel time: approx. 1 h 0 min.');
+    expect(total('1 h 0 min')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Move Limassol up' }));
+    expect(status()).toBe('Moved Limassol to stop 1 of 2.');
+
+    await user.click(screen.getByRole('button', { name: 'Reset trip' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, reset trip' }));
+    expect(status()).toBe('Trip reset. All stops removed. Total travel time: approx. 0 min.');
+    expect(total('0 min')).toBeInTheDocument();
+  });
+
+  it('has no total in the reset message when there was no travel', async () => {
+    const { user } = setup();
+    await add(user, 'Paphos');
+    await user.click(screen.getByRole('button', { name: 'Reset trip' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, reset trip' }));
+    expect(status()).toBe('Trip reset. All stops removed.');
+  });
+
+  it('counts only the stops that remain from a stored trip with unknown IDs', () => {
+    localStorage.setItem(TRIP_STORAGE_KEY, JSON.stringify(['nicosia', 'atlantis', 'paphos']));
+    setup();
+    expect(total('1 h 40 min')).toBeInTheDocument();
+  });
+});

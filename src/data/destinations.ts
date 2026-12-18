@@ -74,3 +74,13 @@ export const DESTINATIONS: readonly Destination[] = [
 export function findDestination(id: string): Destination | undefined {
   return DESTINATIONS.find((destination) => destination.id === id);
 }
+
+/** Approximate driving time in minutes between two destinations, the same in both directions. */
+export const TRAVEL_MINUTES: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  nicosia: { larnaca: 40, limassol: 60, paphos: 100, troodos: 70, 'ayia-napa': 65 },
+  larnaca: { nicosia: 40, limassol: 45, paphos: 100, troodos: 75, 'ayia-napa': 40 },
+  limassol: { nicosia: 60, larnaca: 45, paphos: 50, troodos: 60, 'ayia-napa': 90 },
+  paphos: { nicosia: 100, larnaca: 100, limassol: 50, troodos: 80, 'ayia-napa': 140 },
+  troodos: { nicosia: 70, larnaca: 75, limassol: 60, paphos: 80, 'ayia-napa': 110 },
+  'ayia-napa': { nicosia: 65, larnaca: 40, limassol: 90, paphos: 140, troodos: 110 },
+};

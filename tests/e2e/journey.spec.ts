@@ -28,7 +28,7 @@ test('plan, reorder, remove and reset a trip', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Move Troodos up' }).click();
   await expectStops(page, ['Nicosia', 'Troodos', 'Paphos']);
-  await expect(page.getByRole('status')).toHaveText('Moved Troodos to stop 2 of 3.');
+  await expect(page.getByRole('status')).toHaveText('Moved Troodos to stop 2 of 3. Total travel time: approx. 2 h 30 min.');
 
   await page.getByRole('button', { name: 'Remove Nicosia from My Trip' }).click();
   await expectStops(page, ['Troodos', 'Paphos']);

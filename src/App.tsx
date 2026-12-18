@@ -4,6 +4,7 @@ import Header from './components/Header';
 import TripPanel from './components/TripPanel';
 import { DESTINATIONS, findDestination } from './data/destinations';
 import { loadTrip, saveTrip } from './lib/storage';
+import { formatTravelTotal, totalTravelMinutes } from './lib/travel';
 import { addStop, moveStop, removeStop, type Direction, type Trip } from './lib/trip';
 
 const KNOWN_IDS = DESTINATIONS.map((destination) => destination.id);
@@ -20,27 +21,35 @@ export default function App() {
     saveTrip(trip);
   }, [trip]);
 
+  // The new total follows the action's message only when the action changed it.
+  const announce = (message: string, next: Trip) => {
+    const total = totalTravelMinutes(next);
+    setStatus(total === totalTravelMinutes(trip) ? message : `${message} ${formatTravelTotal(total)}.`);
+  };
+
   const handleAdd = (id: string) => {
     if (trip.includes(id)) return;
-    setTrip(addStop(trip, id));
-    setStatus(`Added ${nameOf(id)} to My Trip.`);
+    const next = addStop(trip, id);
+    setTrip(next);
+    announce(`Added ${nameOf(id)} to My Trip.`, next);
   };
 
   const handleRemove = (id: string) => {
-    setTrip(removeStop(trip, id));
-    setStatus(`Removed ${nameOf(id)} from My Trip.`);
+    const next = removeStop(trip, id);
+    setTrip(next);
+    announce(`Removed ${nameOf(id)} from My Trip.`, next);
   };
 
   const handleMove = (id: string, direction: Direction) => {
     const next = moveStop(trip, id, direction);
     if (next === trip) return;
     setTrip(next);
-    setStatus(`Moved ${nameOf(id)} to stop ${next.indexOf(id) + 1} of ${next.length}.`);
+    announce(`Moved ${nameOf(id)} to stop ${next.indexOf(id) + 1} of ${next.length}.`, next);
   };
 
   const handleReset = () => {
     setTrip([]);
-    setStatus('Trip reset. All stops removed.');
+    announce('Trip reset. All stops removed.', []);
   };
 
   return (
