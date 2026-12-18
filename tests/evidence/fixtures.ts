@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { expect, test as base, type Locator, type TestInfo } from '@playwright/test';
+import { expect, test as base, type Locator, type Page, type TestInfo } from '@playwright/test';
 
 // Where evidence goes: .verification/issue-<n>/ for tests/evidence/issue-<n>.spec.ts,
 // and test-results/evidence-example/ for anything else (such as example.spec.ts).
@@ -21,6 +21,18 @@ const HIGHLIGHT_HOLD_MS = 900; // an outlined element, before it is pressed
 const SHOT_HOLD_MS = 1800; // a proven moment, held while the screenshot is taken
 const CAPTION_MIN_HOLD_MS = 2200; // a caption stays at least this long...
 const CAPTION_MS_PER_CHAR = 70; // ...and longer for longer text
+
+// When each page's caption appeared and how long it must stay. caption() doesn't wait itself:
+// the next highlight() may scroll the page to the proof, and the caption must be read with
+// the proof on screen. So the wait happens after that scroll (see holdCaption).
+const shownCaptions = new WeakMap<Page, { at: number; holdMs: number }>();
+
+async function holdCaption(page: Page) {
+  const shown = shownCaptions.get(page);
+  if (!shown) return;
+  const left = shown.holdMs - (Date.now() - shown.at);
+  if (left > 0) await page.waitForTimeout(left);
+}
 
 const CAPTION_ID = 'evidence-caption';
 const HIGHLIGHT_ATTRIBUTE = 'data-evidence-highlight';
@@ -58,11 +70,13 @@ export const test = base.extend<Evidence>({
       await page.screenshot({ path: path.join(folder, `${slug(name)}-${testInfo.project.name}.png`), fullPage: true });
       await pinCaption('fixed');
       await page.waitForTimeout(SHOT_HOLD_MS); // hold the moment so the video shows what was proved
+      await holdCaption(page);
     });
   },
 
   caption: async ({ page }, provide) => {
     await provide(async (text) => {
+      await holdCaption(page); // let the previous caption be read before it is replaced
       await page.evaluate(
         ({ id, text }) => {
           document.getElementById(id)?.remove();
@@ -88,8 +102,9 @@ export const test = base.extend<Evidence>({
         },
         { id: CAPTION_ID, text },
       );
-      // Hold the caption long enough to read it before the next step.
-      if (text) await page.waitForTimeout(Math.max(CAPTION_MIN_HOLD_MS, text.length * CAPTION_MS_PER_CHAR));
+      // Remember it: highlight() and shot() hold until it has been on screen long enough to read.
+      if (text) shownCaptions.set(page, { at: Date.now(), holdMs: Math.max(CAPTION_MIN_HOLD_MS, text.length * CAPTION_MS_PER_CHAR) });
+      else shownCaptions.delete(page);
     });
   },
 
@@ -109,6 +124,7 @@ export const test = base.extend<Evidence>({
         element.setAttribute(attribute, '');
       }, HIGHLIGHT_ATTRIBUTE);
       await target.page().waitForTimeout(HIGHLIGHT_HOLD_MS);
+      await holdCaption(target.page()); // the proof is now on screen: keep it there until the caption is read
     });
   },
 
